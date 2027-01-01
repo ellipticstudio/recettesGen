@@ -17,7 +17,6 @@ let activeRecipeId = null;
 const settingsPanel = document.getElementById('settings-panel');
 const apiKeyInput = document.getElementById('api-key');
 const modelNameInput = document.getElementById('model-name');
-const instaUrlInput = document.getElementById('insta-url');
 const rawTextInput = document.getElementById('raw-text');
 const imageInput = document.getElementById('image-input');
 const imagePreview = document.getElementById('image-preview');
@@ -32,7 +31,7 @@ const searchInput = document.getElementById('search-input');
 
 // Initialisation
 apiKeyInput.value = localStorage.getItem(API_KEY_STORAGE) || '';
-modelNameInput.value = localStorage.getItem(MODEL_STORAGE) || 'gemini-2.5-flash';
+modelNameInput.value = localStorage.getItem(MODEL_STORAGE) || 'gemini-3.5-flash-lite';
 renderList();
 
 // Événements Paramètres
@@ -42,7 +41,7 @@ document.getElementById('btn-settings').addEventListener('click', () => {
 
 document.getElementById('btn-save-settings').addEventListener('click', () => {
   localStorage.setItem(API_KEY_STORAGE, apiKeyInput.value.trim());
-  localStorage.setItem(MODEL_STORAGE, modelNameInput.value.trim() || 'gemini-2.5-flash');
+  localStorage.setItem(MODEL_STORAGE, modelNameInput.value.trim() || 'gemini-3.5-flash-lite');
   settingsPanel.classList.add('hidden');
   setStatus('Paramètres enregistrés.');
 });
@@ -62,7 +61,6 @@ document.getElementById('btn-generate').addEventListener('click', async () => {
   const apiKey = localStorage.getItem(API_KEY_STORAGE);
   const model = localStorage.getItem(MODEL_STORAGE) || 'gemini-2.5-flash';
   const rawText = rawTextInput.value.trim();
-  const instaUrl = instaUrlInput.value.trim();
   const files = Array.from(imageInput.files);
 
   if (!apiKey) {
@@ -130,7 +128,6 @@ ${rawText}`
     const newRecipe = {
       id: Date.now().toString(),
       createdAt: new Date().toLocaleDateString('fr-FR'),
-      sourceUrl: instaUrl,
       ...parsed
     };
 
@@ -140,7 +137,6 @@ ${rawText}`
     openRecipe(newRecipe.id);
 
     // Réinitialiser le formulaire
-    instaUrlInput.value = '';
     rawTextInput.value = '';
     imageInput.value = '';
     imagePreview.innerHTML = '';
@@ -181,7 +177,6 @@ function openRecipe(id) {
     <ul class="ingredients-list">${ingredientsHtml}</ul>
     <h3>Préparation</h3>
     <ol class="steps-list">${stepsHtml}</ol>
-    ${recipe.sourceUrl ? `<a class="source-link" href="${escapeHtml(recipe.sourceUrl)}" target="_blank" rel="noopener">Source Instagram : ${escapeHtml(recipe.sourceUrl)}</a>` : ''}
   `;
 
   addSection.classList.add('hidden');
