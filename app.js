@@ -201,23 +201,6 @@ document.getElementById('btn-print-pdf').addEventListener('click', () => {
   window.print();
 });
 
-document.getElementById('btn-copy-jow').addEventListener('click', async () => {
-  const recipe = recipes.find(r => r.id === activeRecipeId);
-  if (!recipe) return;
-  const listText = (recipe.ingredients || [])
-    .map(i => `${i.quantite ? i.quantite + ' ' : ''}${i.nom}`.trim())
-    .join('\n');
-  await navigator.clipboard.writeText(`${recipe.titre}\n\n${listText}`);
-  alert('Liste des ingrédients copiée ! Vous pouvez la coller dans Jow ou votre liste de courses.');
-});
-
-document.getElementById('btn-open-jow').addEventListener('click', () => {
-  const recipe = recipes.find(r => r.id === activeRecipeId);
-  if (!recipe) return;
-  const query = encodeURIComponent(recipe.titre || '');
-  window.open(`https://jow.fr/recipes/search?query=${query}`, '_blank', 'noopener');
-});
-
 document.getElementById('btn-delete-recipe').addEventListener('click', () => {
   if (!confirm('Supprimer cette fiche recette ?')) return;
   recipes = recipes.filter(r => r.id !== activeRecipeId);
