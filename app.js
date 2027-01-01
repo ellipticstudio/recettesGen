@@ -20,6 +20,8 @@ const modelNameInput = document.getElementById('model-name');
 const rawTextInput = document.getElementById('raw-text');
 const imageInput = document.getElementById('image-input');
 const imagePreview = document.getElementById('image-preview');
+const photoInput = document.getElementById('photo-input');
+const photoPreview = document.getElementById('photo-preview');
 const statusMsg = document.getElementById('status-msg');
 const addSection = document.getElementById('add-section');
 const listSection = document.getElementById('list-section');
@@ -54,6 +56,16 @@ imageInput.addEventListener('change', () => {
     img.src = URL.createObjectURL(file);
     imagePreview.appendChild(img);
   });
+});
+
+photoInput.addEventListener('change', () => {
+  photoPreview.innerHTML = '';
+  const file = photoInput.files[0];
+  if (file) {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    photoPreview.appendChild(img);
+  }
 });
 
 // Génération via API Gemini
@@ -125,9 +137,14 @@ ${rawText}`
     const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
     const parsed = JSON.parse(jsonText);
 
-    const newRecipe = {
+	let photoDataUrl = '';
+    if (photoInput.files[0]) {
+      photoDataUrl = await compressImage(photoInput.files[0], 800, 0.72);
+    }
+	const newRecipe = {
       id: Date.now().toString(),
       createdAt: new Date().toLocaleDateString('fr-FR'),
+	  photo: photoDataUrl,
       ...parsed
     };
 
@@ -140,6 +157,8 @@ ${rawText}`
     rawTextInput.value = '';
     imageInput.value = '';
     imagePreview.innerHTML = '';
+	photoInput.value = '';
+    photoPreview.innerHTML = '';
     setStatus('');
   } catch (e) {
     console.error(e);
@@ -167,6 +186,7 @@ function openRecipe(id) {
 
   recipeContent.innerHTML = `
     <h1>${escapeHtml(recipe.titre || 'Recette sans titre')}</h1>
+	${recipe.photo ? `<img class="recipe-hero-img" src="${recipe.photo}" alt="${escapeHtml(recipe.titre || 'Photo recette')}" />` : ''}
     <div class="meta-badges">
       ${recipe.personnes ? `<span class="badge">👥 ${escapeHtml(recipe.personnes)}</span>` : ''}
       ${recipe.temps_prep ? `<span class="badge">⏱️ Prépa : ${escapeHtml(recipe.temps_prep)}</span>` : ''}
@@ -222,6 +242,7 @@ function renderList() {
 
   recipesList.innerHTML = filtered.map(r => `
     <div class="recipe-card" onclick="openRecipe('${r.id}')">
+      ${r.photo ? `<img class="recipe-card-thumb" src="${r.photo}" alt="${escapeHtml(r.titre)}" />` : ''}
       <h3>${escapeHtml(r.titre)}</h3>
       <div class="recipe-meta">
         ${escapeHtml(r.personnes || '')} ${r.temps_prep ? '• ' + escapeHtml(r.temps_prep) : ''}
@@ -277,4 +298,26 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[s]);
+}
+
+function compressImage(file, maxWidth = 800, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxWidth / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = (err) => {
+      URL.revokeObjectURL(url);
+      reject(err);
+    };
+    img.src = url;
+  });
 }
