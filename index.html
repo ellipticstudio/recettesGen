@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mes Fiches Recettes</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header no-print">
+    <h1>🍳 Mes Recettes</h1>
+    <button id="btn-settings" class="icon-btn" title="Paramètres API">⚙️</button>
+  </header>
+
+  <main class="container">
+    <!-- Bandeau Paramètres Clé API -->
+    <section id="settings-panel" class="card hidden no-print">
+      <h2>Configuration</h2>
+      <label for="api-key">Clé API Gemini (stockée localement sur cet appareil)</label>
+      <input type="password" id="api-key" placeholder="AIza..." />
+      <label for="model-name">Modèle Gemini</label>
+      <input type="text" id="model-name" value="gemini-2.5-flash" />
+      <div class="row-actions">
+        <button id="btn-save-settings" class="btn-primary">Enregistrer</button>
+        <button id="btn-export-json" class="btn-secondary">Exporter sauvegarde (.json)</button>
+        <label class="btn-secondary file-label">
+          Importer (.json)
+          <input type="file" id="input-import-json" accept="application/json" hidden />
+        </label>
+      </div>
+    </section>
+
+    <!-- Formulaire d'ajout -->
+    <section id="add-section" class="card no-print">
+      <h2>Nouvelle fiche depuis Instagram</h2>
+      <label for="insta-url">Lien du post Instagram (optionnel)</label>
+      <input type="url" id="insta-url" placeholder="https://www.instagram.com/p/..." />
+
+      <label for="raw-text">Légende / Texte copié du post (optionnel si image)</label>
+      <textarea id="raw-text" rows="4" placeholder="Collez la description de la recette ici..."></textarea>
+
+      <label for="image-input">Captures d'écran (carrousel, ingrédients, étapes)</label>
+      <input type="file" id="image-input" accept="image/*" multiple />
+      <div id="image-preview" class="preview-grid"></div>
+
+      <button id="btn-generate" class="btn-primary full-width">
+        ✨ Générer la fiche recette
+      </button>
+      <p id="status-msg" class="status-msg"></p>
+    </section>
+
+    <!-- Vue Fiche Recette (Affichée et Imprimable en PDF) -->
+    <section id="recipe-view" class="card hidden">
+      <div class="recipe-actions no-print">
+        <button id="btn-back" class="btn-secondary">← Retour</button>
+        <div class="right-actions">
+          <button id="btn-copy-jow" class="btn-primary">📋 Copier liste (Jow)</button>
+          <button id="btn-open-jow" class="btn-secondary">🔎 Chercher sur Jow</button>
+          <button id="btn-print-pdf" class="btn-secondary">🖨️ Export PDF</button>
+          <button id="btn-delete-recipe" class="btn-danger">🗑️</button>
+        </div>
+      </div>
+
+      <article id="recipe-content" class="printable-recipe">
+        <!-- Injecté par app.js -->
+      </article>
+    </section>
+
+    <!-- Carnet de recettes sauvegardées -->
+    <section id="list-section" class="no-print">
+      <div class="list-header">
+        <h2>Mon Carnet (<span id="recipe-count">0</span>)</h2>
+        <input type="search" id="search-input" placeholder="Rechercher..." />
+      </div>
+      <div id="recipes-list" class="recipes-grid"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
