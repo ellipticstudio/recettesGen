@@ -1,3 +1,11 @@
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.error('SW registration failed:', err);
+    });
+  });
+}
+
 const STORAGE_KEY = 'recettes_saved_v1';
 const API_KEY_STORAGE = 'gemini_api_key';
 const MODEL_STORAGE = 'gemini_model_name';
